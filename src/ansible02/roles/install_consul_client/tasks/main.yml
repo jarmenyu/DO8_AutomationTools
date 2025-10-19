@@ -1,0 +1,67 @@
+---
+# tasks file for install_consul_client
+- name: Install Consul from Ubuntu repositories
+  apt:
+    name: consul
+    state: present
+    update_cache: yes
+
+- name: Create coonsul user
+  user:
+    name: consul
+    system: yes
+    shell: /bin/false
+    home: /nonexistent
+    comment: "Consul service user"
+
+- name: Create Consul directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: consul
+    group: consul
+    mode: '0755'
+  loop:
+    - /opt/consul
+    - /etc/consul.d
+  become: yes
+
+- name: Template Consul client config
+  ansible.builtin.template:
+    src: consul_client.hcl.j2
+    dest: /etc/consul.d/consul.hcl
+    owner: consul
+    group: consul
+    mode: '0644'
+  notify: restart consul
+  become: yes
+
+- name: Create systemd service for Consul
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/consul.service
+    content: |
+      [Unit]
+      Description=Consul Agent
+      Requires=network-online.target
+      After=network-online.target
+
+      [Service]
+      User=consul
+      Group=consul
+      ExecStart=/usr/bin/consul agent -config-dir=/etc/consul.d/
+      ExecReload=/bin/kill -HUP $MAINPID
+      KillSignal=SIGTERM
+      Restart=on-failure
+      LimitNOFILE=4096
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: restart consul
+  become: yes
+
+- name: Start and enable Consul service
+  ansible.builtin.systemd:
+    name: consul
+    enabled: yes
+    state: started
+  become: yes

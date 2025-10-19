@@ -1,0 +1,53 @@
+---
+# tasks file for install_hotels_service
+- name: install maven and openjdk 8
+  apt:
+    name: "{{item}}"
+    state: present
+  with_items:
+    - "maven"
+    - "openjdk-8-jdk"
+  become: yes
+
+- name: copy hotel-service
+  copy:
+    src: hotel-service/
+    dest: /opt/hotel-service/
+    owner: vagrant
+    group: vagrant
+    mode: '0755'
+
+- name: set variables
+  lineinfile:
+    path: /etc/environment
+    line: "{{item}}"
+  with_items:
+    - "POSTGRES_HOST=192.168.56.13"
+    - "POSTGRES_PORT=5432"
+    - "POSTGRES_DB=hotels_db"
+    - "POSTGRES_USER=postgres"
+    - "POSTGRES_PASSWORD=123"
+  become: yes
+
+- name: update variables for current session
+  shell: source /etc/environment
+  args:
+    executable: /bin/bash
+
+- name: Download dependencies
+  command: mvn dependency:go-offline
+  args:
+    chdir: /opt/hotel-service
+
+- name: Build the hotel-service JAR file
+  command: mvn package -DskipTests
+  args:
+    chdir: /opt/hotel-service
+
+- name: Start hotels service
+  shell: java -jar /opt/hotel-service/hotel-service/target/hotel-service-0.0.1-SNAPSHOT.jar &
+  args:
+    executable: /bin/bash
+  become: yes
+
+

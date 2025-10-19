@@ -1,0 +1,11 @@
+all:
+  hosts:
+    node1:
+      ansible_user: vagrant
+      ansible_host: 192.168.56.11
+      ansible_private_key: /home/vagrant/.ssh/id_rsa
+    node2:
+      ansible_user: vagrant
+      ansible_host: 192.168.56.12
+      ansible_private_key: /home/vagrant/.ssh/id_rsa
+

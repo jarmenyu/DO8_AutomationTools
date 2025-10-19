@@ -1,0 +1,56 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  config.ssh.insert_key = false
+
+  config.vm.define "manager1" do |manager|
+    manager.vm.box = "ubuntu/focal64"
+    manager.vm.box_version = "20240821.0.1"
+    manager.vm.network "private_network", ip: "192.168.56.10"
+    manager.vm.hostname = "man01"
+    manager.vm.synced_folder ".", "/home/vagrant/app"
+    manager.vm.provider "virtualbox" do |vb|
+      vb.name = "manager"
+      vb.memory = 2048
+      vb.cpus = 1
+    end
+  end
+
+  config.vm.define "node1" do |node1|
+    node1.vm.box = "ubuntu/focal64"
+    node1.vm.box_version = "20240821.0.1"
+    node1.vm.network "private_network", ip: "192.168.56.11"
+    node1.vm.network "forwarded_port", guest: 8081, host: 8081
+    node1.vm.network "forwarded_port", guest: 8082, host: 8082
+    node1.vm.network "forwarded_port", guest: 8083, host: 8083
+    node1.vm.network "forwarded_port", guest: 8084, host: 8084
+    node1.vm.network "forwarded_port", guest: 8085, host: 8085
+    node1.vm.network "forwarded_port", guest: 8086, host: 8086
+    node1.vm.network "forwarded_port", guest: 8087, host: 8087
+    node1.vm.network "forwarded_port", guest: 5432, host: 5432
+    node1.vm.network "forwarded_port", guest: 5672, host: 5672
+    node1.vm.network "forwarded_port", guest: 15672, host: 15672
+    node1.vm.hostname = "node01"
+    node1.vm.synced_folder ".", "/home/vagrant/app"
+    node1.vm.provider "virtualbox" do |vb|
+      vb.name = "node1" 
+      vb.memory = 2048
+      vb.cpus = 1
+    end
+  end
+
+  config.vm.define "node2" do |node2|
+    node2.vm.box = "ubuntu/focal64"
+    node2.vm.box_version = "20240821.0.1"
+    node2.vm.network "private_network", ip: "192.168.56.12"
+    node2.vm.hostname = "node02"
+    node2.vm.synced_folder ".", "/home/vagrant/app"
+    node2.vm.provider "virtualbox" do |vb|
+      vb.name = "node2"
+      vb.memory = 2048
+      vb.cpus = 1
+    end
+  end
+end
+

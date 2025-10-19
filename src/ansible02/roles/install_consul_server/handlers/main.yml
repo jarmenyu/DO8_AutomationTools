@@ -1,0 +1,7 @@
+---
+# handlers file for install_consul_server
+- name: restart consul
+  ansible.builtin.systemd:
+    name: consul
+    state: restarted
+  become: yes

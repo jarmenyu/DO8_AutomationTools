@@ -1,0 +1,10 @@
+- hosts: node1
+  become: true
+  roles: 
+    - application
+
+- hosts: node2
+  become: true
+  roles: 
+    - apache
+    - postgres
